@@ -1,0 +1,23 @@
+# Dependencies and builds
+node_modules/
+dist/
+out/
+
+# Secrets: the Presage API key never goes into the repository
+*.key
+.env
+.env.*
+
+# Anything a session might save locally
+sessions/
+*.webm
+*.mp4
+*.mov
+
+# Claude Code settings written for a local project
+.claude/
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,15 @@
+Second look
+Copyright 2026 Dominique Siacci
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Parts adapted from Readback (https://github.com/dsiacci/readback), Apache-2.0,
+by the same author: the reading of SmartSpectra metrics payloads
+(src/core/metrics.js) and small statistics helpers (src/core/stats.js).
+
+This application uses, without including its code in this repository:
+
+- Presage SmartSpectra SDK (@smartspectra/node-sdk), proprietary software of
+  Presage Technologies, installed from npm and used under Presage's Terms of
+  Service (https://physiology.presagetech.com/tos). It measures pulse and
+  breathing from the camera, on the device.

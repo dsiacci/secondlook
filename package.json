@@ -1,0 +1,15 @@
+{
+  "name": "second-look",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A desk companion that follows your pulse and breathing through the camera while you approve a coding agent's requests, and offers a short pause when approvals come fast and far from your calm minute.",
+  "license": "Apache-2.0",
+  "author": "Dominique Siacci",
+  "main": "src/main/main.js",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
