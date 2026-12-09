@@ -1,0 +1,10 @@
+{
+  "name": "crosswind",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A tiny crosswind calculator, left unfinished on purpose for a Second look demo.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test"
+  }
+}
