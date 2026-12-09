@@ -7,9 +7,26 @@
   "author": "Dominique Siacci",
   "main": "src/main/main.js",
   "scripts": {
+    "build": "node scripts/build.js",
+    "start": "npm run build && electron .",
+    "start:simulated": "npm run build && SECOND_LOOK_SIMULATE=1 electron .",
+    "hook:settings": "node scripts/hook-settings.js",
+    "fake-agent": "node scripts/fake-agent.js",
     "test": "node --test \"test/*.test.js\""
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.2",
+    "esbuild": "0.28.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "koffi@2.16.4": true,
+    "protobufjs@7.6.6": true
   }
 }

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; connect-src 'none';">
+  <title>Second look</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="drag" aria-hidden="true"></div>
+
+  <!-- 1. Consent -------------------------------------------------------- -->
+  <section id="consent" class="screen">
+    <header class="brand">
+      <h1>Second look</h1>
+      <p class="tagline">A mirror for deciding when to pause. Not a measure of fatigue, stress or health.</p>
+    </header>
+
+    <div class="card">
+      <h2>Before the camera starts</h2>
+      <dl class="facts">
+        <dt>What is measured</dt>
+        <dd>Your pulse and breathing rate, from the camera, by the Presage SmartSpectra SDK. Nothing about your face is kept or labelled.</dd>
+        <dt>What stays here</dt>
+        <dd>Everything measured. The values live in memory and are gone when you close the app, unless you choose to save a session (numbers only, deletable).</dd>
+        <dt>What goes to Presage</dt>
+        <dd>Only the authentication of the API key. No image, no video, no measured value. SDK telemetry is turned off.</dd>
+        <dt>From Claude Code</dt>
+        <dd>The hook tells this app a tool's name and the time of each prompt and run. Never a command, a file, a diff or a prompt.</dd>
+        <dt>How to stop</dt>
+        <dd>The <strong>Stop</strong> button, at any time, turns the camera off and drops the session. Closing the window does the same.</dd>
+      </dl>
+      <label class="check"><input type="checkbox" id="consent-camera"> I agree to turn on the camera for this session.</label>
+      <div class="row">
+        <button id="start-camera" class="primary" disabled>Start with the camera</button>
+        <button id="start-sim" class="ghost">Try with simulated signals</button>
+      </div>
+    </div>
+
+    <ul id="checks" class="checks" aria-label="Setup checks"></ul>
+  </section>
+
+  <!-- 2. Calm minute ---------------------------------------------------- -->
+  <section id="calm" class="screen" hidden>
+    <header class="bar">
+      <span class="live"><span class="dot"></span><span class="live-label">Camera on</span></span>
+      <button class="stop" data-stop>Stop</button>
+    </header>
+    <h2>Your calm minute</h2>
+    <p class="muted">Sit as you will while you work, look at the screen, breathe as usual. This minute becomes your reference for this session, nothing else.</p>
+    <div class="calm-stage">
+      <div class="preview blur" id="preview-wrap">
+        <video id="preview" autoplay muted playsinline></video>
+        <div class="preview-off">Preview hidden</div>
+      </div>
+      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" class="ring-bg"/>
+        <circle cx="60" cy="60" r="52" class="ring-fg" id="calm-ring"/>
+      </svg>
+      <div class="ring-label"><span id="calm-left">60</span><small>s</small></div>
+    </div>
+    <div class="segmented" role="group" aria-label="Camera preview">
+      <button data-preview="hide">Hide</button><button data-preview="blur" class="on">Blur</button><button data-preview="show">Show</button>
+    </div>
+    <p id="hint" class="hint">Starting…</p>
+    <ul class="found">
+      <li id="found-pulse">Pulse <span>waiting</span></li>
+      <li id="found-breathing">Breathing <span>waiting (about 30 s)</span></li>
+    </ul>
+    <div class="row">
+      <button id="calm-go" class="primary" disabled>Start the minute</button>
+    </div>
+    <p id="calm-result" class="muted"></p>
+  </section>
+
+  <!-- 3. Companion -------------------------------------------------------- -->
+  <section id="companion" class="screen" hidden>
+    <header class="bar">
+      <span class="live"><span class="dot"></span><span class="live-label">Camera on</span></span>
+      <button class="stop" data-stop>Stop</button>
+    </header>
+
+    <div class="block">
+      <div class="label">Run of approvals</div>
+      <div class="run">
+        <div id="run-dots" class="dots" aria-hidden="true"></div>
+        <div id="run-text" class="run-text">No approvals yet</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="label">From your calm minute</div>
+      <div class="meter" id="m-pulse">
+        <span class="name">Pulse</span>
+        <span class="track"><span class="limit l"></span><span class="limit r"></span><span class="mark"></span></span>
+        <span class="val">–</span>
+      </div>
+      <div class="meter" id="m-breathing">
+        <span class="name">Breathing</span>
+        <span class="track"><span class="limit l"></span><span class="limit r"></span><span class="mark"></span></span>
+        <span class="val">–</span>
+      </div>
+      <div id="where" class="pill near">Near your calm minute</div>
+    </div>
+
+    <div class="block grow">
+      <div class="label">Recent prompts</div>
+      <ol id="recent" class="recent"></ol>
+    </div>
+
+    <footer class="foot">
+      <div id="link" class="link off">Claude Code: waiting for the hook</div>
+      <div class="row">
+        <label class="check small"><input type="checkbox" id="on-top"> Keep on top</label>
+        <button id="end" class="ghost">End session</button>
+      </div>
+    </footer>
+
+    <div id="offer" class="offer-card" hidden role="alertdialog" aria-labelledby="offer-title">
+      <div class="offer-title" id="offer-title">A second look?</div>
+      <p id="offer-text"></p>
+      <p class="muted small">Take a minute, or reopen the last change, before your next yes. You decide.</p>
+      <div class="row">
+        <button id="offer-take" class="primary">Take a minute</button>
+        <button id="offer-skip" class="ghost">Not now</button>
+      </div>
+    </div>
+
+    <div id="pause" class="pause-screen" hidden>
+      <div class="breath" id="breath"></div>
+      <div id="breath-word" class="breath-word">In</div>
+      <div id="pause-left" class="muted">60 s</div>
+      <p class="muted small">Away from the prompt. Look at something far away, or reread the last change.</p>
+      <button id="pause-done" class="ghost">Back to work</button>
+    </div>
+  </section>
+
+  <!-- 4. Timeline --------------------------------------------------------- -->
+  <section id="timeline" class="screen" hidden>
+    <header class="bar">
+      <h2>Your session</h2>
+      <span id="tl-sim" class="tag" hidden>simulated signals</span>
+    </header>
+    <p id="tl-summary" class="summary"></p>
+    <div id="tl-chart" class="chart"></div>
+    <div class="legend">
+      <span><i class="k k-approval"></i>approval (height: time to say yes)</span>
+      <span><i class="k k-fast"></i>in a fast run</span>
+      <span><i class="k k-pulse"></i>pulse, from calm</span>
+      <span><i class="k k-breathing"></i>breathing, from calm</span>
+      <span><i class="k k-pause"></i>pause offered</span>
+    </div>
+    <div class="table-wrap">
+      <table class="rows">
+        <thead><tr><th>Time</th><th>Prompt</th><th>To say yes</th><th>Run</th><th>Pulse</th><th>Breathing</th></tr></thead>
+        <tbody id="tl-rows"></tbody>
+      </table>
+    </div>
+    <div class="row">
+      <button id="tl-save" class="ghost">Save on this computer</button>
+      <button id="tl-delete" class="ghost">Delete saved sessions</button>
+      <button id="tl-new" class="primary">New session</button>
+    </div>
+    <p id="tl-note" class="muted small"></p>
+  </section>
+
+  <script src="../../dist/renderer.js"></script>
+</body>
+</html>

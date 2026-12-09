@@ -8,7 +8,45 @@ It is a small desk companion. With your consent, it follows your pulse and breat
 
 After the session, a timeline shows each approval: when it came, how long it took, where your signals were at that moment, and the pauses offered, taken or skipped. No code, no command and no diff is ever recorded: only the tool's name and the time.
 
-> Work in progress for the DEV "Presage SmartSpectra SDK Challenge: Round Two". The pure logic, the hook and the local endpoint are in place and tested; the desktop app comes next.
+> Built for the DEV "Presage SmartSpectra SDK Challenge: Round Two".
+
+## Run it
+
+You need Node.js 22.12 or later and a Presage API key (free developer account at [physiology.presagetech.com](https://physiology.presagetech.com)). The SDK runs on macOS (Apple Silicon), Linux (x64, arm64) and Windows (x64).
+
+```sh
+git clone https://github.com/dsiacci/secondlook.git
+cd secondlook
+npm install
+npm start            # Electron downloads its binary on the first start
+```
+
+### Your Presage key
+
+Second look reads the key from `PRESAGE_API_KEY`, or from the first line of `~/.config/second-look/presage.key` (keep it private: `chmod 600`). It never writes, shows or logs the key; the key only authenticates the SDK's session with Presage. On macOS, the system asks once for camera access.
+
+### Connect Claude Code
+
+Add the hook to the project you work on (this writes `.claude/settings.local.json` in that folder, keeping any hooks already there):
+
+```sh
+node scripts/hook-settings.js --apply /path/to/your/project
+```
+
+Then start Claude Code in that project as usual. `node scripts/hook-settings.js --remove /path/to/your/project` takes the hook out again; `node scripts/hook-settings.js` alone prints the settings, if you prefer to add them by hand (see below).
+
+### Try it without a camera or without Claude Code
+
+- **Simulated signals**: on the first screen, "Try with simulated signals" runs the whole app with no camera (labelled "simulated" everywhere). `npm run start:simulated` starts in that mode only.
+- **A fake agent**: `npm run fake-agent` sends the same events the hook sends: three slow approvals, then a fast run. `npm run fake-agent -- --fast 8` sends eight quick ones.
+
+## What you see
+
+1. **Consent.** What is measured, what stays on your machine, what goes to Presage, what comes from Claude Code, how to stop. The camera starts only after you tick the box. Three checks below: the SDK, your key, the hook endpoint.
+2. **Your calm minute.** Sixty seconds, the way you sit while you work. The camera preview is blurred by default (hide, blur, show), with framing hints from the SDK. The median of that minute becomes your reference for the session.
+3. **The companion.** A narrow window to keep beside your terminal: the current run of quick approvals, where your pulse and breathing are compared with your calm minute, whether you are near it or away, the last prompts with the time each "yes" took, and whether the hook is connected.
+4. **The offer.** When the rule holds, a card: what happened ("6 approvals in a row, about 2 s each, while your pulse is 11 bpm above your calm minute"), and two choices: take a minute (a slow breathing cadence, 4 s in, 6 s out, which you can leave at any time) or not now. The window comes forward without taking the focus, a silent notification appears, and Claude Code shows the same sentence in the terminal.
+5. **The timeline.** At the end: every approval with the time it took, the runs, your pulse and breathing compared with your calm minute, the pauses offered, taken or skipped, and the prompts whose tool never ran.
 
 ## How it decides to offer a pause
 
@@ -35,7 +73,7 @@ What the hook sends to the app, over HTTP on `127.0.0.1` only: the event, the to
 
 What the hook prints back to Claude Code: nothing, or, when a pause is offered, a `systemMessage` for you. **Never a permission decision.** If the app is not running, the hook exits at once; if it does not answer within 400 ms, the hook gives up. Either way it exits with code 0 and Claude Code carries on.
 
-Settings (in a project's `.claude/settings.local.json`, or your user settings), with the path to your copy of the hook:
+The settings that `scripts/hook-settings.js` writes (in a project's `.claude/settings.local.json`; they also work in your user settings), with the path to your copy of the hook:
 
 ```json
 {
@@ -55,7 +93,8 @@ The port defaults to 47390; set `SECOND_LOOK_PORT` to change it (for the app and
 - **No image or video is recorded or sent.** The SDK computes pulse and breathing on the device; Presage's server only authenticates the API key. SDK telemetry is turned off (`enableTelemetry: false`).
 - **Nothing from your Claude Code session leaves the hook** but the tool name and the time (see above). The app checks every field again and drops anything else.
 - **The local endpoint listens on 127.0.0.1 only** and refuses requests a web page could send (any `Origin` header, or a missing `X-Second-Look` header).
-- **Values stay in memory.** A session is saved on disk only if you ask, as numbers, tool names and outcomes, and can be deleted from the app.
+- **Values stay in memory.** A session is saved on disk only if you ask (in the app's data folder, readable by you only), as numbers, tool names and outcomes, and can be deleted from the app.
+- **The offer is the only thing shown outside the window**: a silent system notification and a line in Claude Code's terminal, with the sentence of the offer (it mentions how far your pulse or breathing is from your calm minute). Notifications can be turned off in your system settings.
 - Second look is not a medical device and makes no medical claim. It never says you are tired, stressed or unwell; it shows how far your signals are from your own calm minute.
 
 ## Tests
@@ -64,7 +103,16 @@ The port defaults to 47390; set `SECOND_LOOK_PORT` to change it (for the app and
 npm test
 ```
 
-The tests cover the pure logic with simulated signals and events: the calm-minute reference, offsets, the rhythm of approvals, the pause rule, the hook (what it sends, that it never prints a decision, and that it lets everything through at once when the app is down or silent), the local endpoint's refusals, and the filtering of what is kept.
+The tests cover the pure logic with simulated signals and events: the calm-minute reference, offsets, the rhythm of approvals, the pause rule, a whole session, the hook (what it sends, that it never prints a decision, and that it lets everything through at once when the app is down or silent), the local endpoint's refusals, the filtering of what is kept, the hook settings and the key. Nothing is tested against the real camera or Presage's server.
+
+## How it is built
+
+- `src/core/`: the logic, with no Electron in it (calm-minute reference, offsets, approvals, pause rule, session, what may be kept).
+- `src/main/`: the Electron main process: the window, the SDK's IPC binding, the hook endpoint, the key, saved sessions. The camera permission is refused until you consent, and only granted to the app's own page.
+- `src/renderer/`: the page, bundled with esbuild. The SDK runs here (`@smartspectra/node-sdk/renderer`) and asks for three metrics only: the chest movement trace, the breathing rate and the pulse rate. No HRV, no face landmarks, no expressions.
+- `hook/`: the Claude Code hook, standalone.
+
+Reading a diff happens in silence, which suits the breathing measure (it does not work while you talk). The SDK averages the pulse over about 12 seconds and the breathing over about 30, so the companion shows where you were over the last 15 and 30 seconds, not a beat-by-beat value.
 
 ## License
 
