@@ -30,7 +30,29 @@ let win = null;
 let store = null;
 let consent = { camera: false };
 let current = null; // the Session
-let settings = { ...DEFAULTS, notify: true };
+let settings = { ...DEFAULTS, notify: true, ...settingsFromEnv(process.env) };
+
+/**
+ * The rule's numbers can be changed at start, e.g. to rehearse a demo:
+ * SECOND_LOOK_MIN_STREAK, SECOND_LOOK_QUICK_SECONDS, SECOND_LOOK_PULSE_AWAY
+ * (bpm), SECOND_LOOK_BREATHING_AWAY (breaths/min), SECOND_LOOK_COOLDOWN_MINUTES.
+ */
+function settingsFromEnv(env) {
+  const out = {};
+  const num = (name, lo, hi, scale = 1) => {
+    const v = Number(env[name]);
+    return env[name] !== undefined && Number.isFinite(v) && v >= lo && v <= hi ? v * scale : undefined;
+  };
+  const pairs = {
+    minStreak: num('SECOND_LOOK_MIN_STREAK', 2, 30),
+    quickMs: num('SECOND_LOOK_QUICK_SECONDS', 1, 30, 1000),
+    pulseAway: num('SECOND_LOOK_PULSE_AWAY', 1, 40),
+    breathingAway: num('SECOND_LOOK_BREATHING_AWAY', 1, 20),
+    cooldownMs: num('SECOND_LOOK_COOLDOWN_MINUTES', 1, 60, 60000),
+  };
+  for (const [k, v] of Object.entries(pairs)) if (v !== undefined) out[k] = v;
+  return out;
+}
 let lastHookAt = null;
 let tick = null;
 const endpoint = { port: hookPort(), listening: false, error: null };

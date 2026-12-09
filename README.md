@@ -57,6 +57,8 @@ Two conditions, both required:
 
 Then the offer is made when the next permission prompt appears, and not again for 10 minutes. All of these numbers are settings, not norms: they describe a distance from where you started, nothing else.
 
+They can be changed at start with environment variables, for instance to rehearse: `SECOND_LOOK_MIN_STREAK=3 SECOND_LOOK_PULSE_AWAY=4 npm start` (also `SECOND_LOOK_QUICK_SECONDS`, `SECOND_LOOK_BREATHING_AWAY`, `SECOND_LOOK_COOLDOWN_MINUTES`).
+
 ## The Claude Code hook
 
 `hook/second-look-hook.js` is a standalone Node script (no dependency). Claude Code runs it on three events:
