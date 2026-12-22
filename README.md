@@ -37,7 +37,7 @@ Then start Claude Code from that same folder, in manual mode:
 
 ```sh
 cd /path/to/your/project
-claude --permission-mode default
+claude --permission-mode manual
 ```
 
 Both matter. Started from a parent folder, Claude Code doesn't load the hook, and Second look keeps saying "waiting for the hook". In auto mode, where recent versions start, a model reviews the actions instead of you: there are few or no prompts to approve, so there is nothing to count. `node scripts/hook-settings.js --remove /path/to/your/project` takes the hook out again; `node scripts/hook-settings.js` alone prints the settings, if you prefer to add them by hand (see below).
