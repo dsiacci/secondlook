@@ -33,7 +33,7 @@ Add the hook to the project you work on (this writes `.claude/settings.local.jso
 node scripts/hook-settings.js --apply /path/to/your/project
 ```
 
-Then start Claude Code in that project as usual. `node scripts/hook-settings.js --remove /path/to/your/project` takes the hook out again; `node scripts/hook-settings.js` alone prints the settings, if you prefer to add them by hand (see below).
+Then start Claude Code from that same folder: started from a parent folder, it doesn't load the hook, and Second look keeps saying "waiting for the hook". `node scripts/hook-settings.js --remove /path/to/your/project` takes the hook out again; `node scripts/hook-settings.js` alone prints the settings, if you prefer to add them by hand (see below).
 
 ### Try it without a camera or without Claude Code
 
@@ -45,7 +45,7 @@ Then start Claude Code in that project as usual. `node scripts/hook-settings.js 
 1. **Consent.** What is measured, what stays on your machine, what goes to Presage, what comes from Claude Code, how to stop. The camera starts only after you tick the box. Three checks below: the SDK, your key, the hook endpoint.
 2. **Your calm minute.** Sixty seconds, the way you sit while you work. The camera preview is blurred by default (hide, blur, show), with framing hints from the SDK. The median of that minute becomes your reference for the session.
 3. **The companion.** A narrow window to keep beside your terminal: the current run of quick approvals, where your pulse and breathing are compared with your calm minute, whether you are near it or away, the last prompts with the time each "yes" took, and whether the hook is connected.
-4. **The offer.** When the rule holds, a card: what happened ("6 approvals in a row, about 2 s each, while your pulse is 11 bpm above your calm minute"), and two choices: take a minute (a slow breathing cadence, 4 s in, 6 s out, which you can leave at any time) or not now. The window comes forward without taking the focus, a silent notification appears, and Claude Code shows the same sentence in the terminal.
+4. **The offer.** When the rule holds, a card: what happened ("6 approvals in a row, about 2 s each, while your pulse is 11 bpm above your calm minute"), and two choices: take a minute (a slow breathing cadence, 4 s in, 6 s out, which you can leave at any time) or not now. The window comes forward without taking the focus, and a silent notification appears.
 5. **The timeline.** At the end: every approval with the time it took, the runs, your pulse and breathing compared with your calm minute, the pauses offered, taken or skipped, and the prompts whose tool never ran.
 
 ## How it decides to offer a pause
@@ -73,7 +73,7 @@ A prompt followed by its tool running is an approval; the time of the "yes" is t
 
 What the hook sends to the app, over HTTP on `127.0.0.1` only: the event, the tool name, the time, the run time, and the first 8 hex characters of a SHA-256 of the Claude Code session id. Nothing else from the hook input leaves the script.
 
-What the hook prints back to Claude Code: nothing, or, when a pause is offered, a `systemMessage` for you. **Never a permission decision.** If the app is not running, the hook exits at once; if it does not answer within 400 ms, the hook gives up. Either way it exits with code 0 and Claude Code carries on.
+What the hook prints back to Claude Code: nothing, or, when a pause is offered, a `systemMessage` with the sentence of the offer (in our trial, Claude Code 2.1.355 did not display it next to a permission prompt, so rely on the window and the notification). **Never a permission decision.** If the app is not running, the hook exits at once; if it does not answer within 400 ms, the hook gives up. Either way it exits with code 0 and Claude Code carries on.
 
 The settings that `scripts/hook-settings.js` writes (in a project's `.claude/settings.local.json`; they also work in your user settings), with the path to your copy of the hook:
 
@@ -96,7 +96,7 @@ The port defaults to 47390; set `SECOND_LOOK_PORT` to change it (for the app and
 - **Nothing from your Claude Code session leaves the hook** but the tool name and the time (see above). The app checks every field again and drops anything else.
 - **The local endpoint listens on 127.0.0.1 only** and refuses requests a web page could send (any `Origin` header, or a missing `X-Second-Look` header).
 - **Values stay in memory.** A session is saved on disk only if you ask (in the app's data folder, readable by you only), as numbers, tool names and outcomes, and can be deleted from the app.
-- **The offer is the only thing shown outside the window**: a silent system notification and a line in Claude Code's terminal, with the sentence of the offer (it mentions how far your pulse or breathing is from your calm minute). Notifications can be turned off in your system settings.
+- **The offer is the only thing shown outside the window**: a silent system notification, and the `systemMessage` returned to Claude Code, with the sentence of the offer (it mentions how far your pulse or breathing is from your calm minute). Notifications can be turned off in your system settings.
 - Second look is not a medical device and makes no medical claim. It never says you are tired, stressed or unwell; it shows how far your signals are from your own calm minute.
 
 ## Tests
