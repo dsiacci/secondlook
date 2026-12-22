@@ -93,11 +93,12 @@ function createWindow() {
 
 // ---- the hook's endpoint ---------------------------------------------------
 
+/** One event from the hook. The hook gets no answer back: the offer is for the window. */
 function onHookEvent(ev) {
   lastHookAt = Date.now();
   if (!current) {
     send('sl:hook', { event: ev.event, tool: ev.tool, t: ev.t });
-    return {};
+    return;
   }
   const r = current.onHookEvent(ev);
   send('sl:hook', {
@@ -108,7 +109,6 @@ function onHookEvent(ev) {
     offer: r.offer ? publicOffer(r.offer) : null,
   });
   if (r.offer) announce(r.offer);
-  return r.message ? { message: r.message } : {};
 }
 
 function publicOffer(o) {

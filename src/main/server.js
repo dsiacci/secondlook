@@ -12,8 +12,8 @@ const { sanitizeEvent } = require('../core/record');
 const MAX_BODY = 4096;
 
 /**
- * @param {(event: object) => ({message?: string}|null|undefined)} onEvent
- *   called with each sanitized event; may return a message for the hook
+ * @param {(event: object) => void} onEvent
+ *   called with each sanitized event; the reply to the hook is always empty
  * @returns {{listen: (port: number) => Promise<number>, close: () => Promise<void>, server: http.Server}}
  */
 function createEventServer(onEvent) {
@@ -47,13 +47,12 @@ function createEventServer(onEvent) {
       }
       const ev = sanitizeEvent(raw, Date.now());
       if (!ev) return reply(400, {});
-      let out = null;
       try {
-        out = onEvent(ev);
+        onEvent(ev);
       } catch {
-        out = null;
+        /* the hook never waits on what the app does with an event */
       }
-      reply(200, out && typeof out.message === 'string' ? { message: out.message } : {});
+      reply(200, {});
     });
   });
   server.keepAliveTimeout = 1000;

@@ -71,9 +71,9 @@ class Session {
 
   /**
    * One sanitized event from the hook. When a prompt appears and the rule
-   * holds, a pause is offered: the returned message goes back to the hook,
-   * and `offer` to the window.
-   * @returns {{message?: string, offer?: object, approval?: object}}
+   * holds, a pause is offered, in the window only: nothing goes back to
+   * Claude Code.
+   * @returns {{offer?: object, approval?: object}}
    */
   onHookEvent(ev) {
     const r = this.tracker.add(ev);
@@ -95,7 +95,7 @@ class Session {
       answeredAt: null,
     };
     this.offers.push(offer);
-    return { message: `${offer.text} Take a minute, or reopen the last change, before your next yes.`, offer };
+    return { offer };
   }
 
   /** The person's answer to an offer: 'taken' (a pause) or 'skipped'. */

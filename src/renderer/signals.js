@@ -64,7 +64,7 @@ class PresageSource {
     const sdk = new SmartSpectraSDK({
       apiKey,
       requestedMetrics: METRICS,
-      enableTelemetry: false, // no usage summary goes to Presage
+      enableTelemetry: false, // SDK telemetry off
     });
     this.sdk = sdk;
     sdk.on('streamAvailable', (stream) => this.h.onStream(stream));

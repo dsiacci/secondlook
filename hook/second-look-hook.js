@@ -14,8 +14,8 @@
 // the hook input leaves this script: no command, no file path, no diff, no
 // prompt, no transcript path, no working directory.
 //
-// What it never does: decide. It prints no permission decision, so every
-// prompt goes through Claude Code's normal flow and you answer it yourself.
+// What it never does: decide. It prints nothing at all, so every prompt goes
+// through Claude Code's normal flow and you answer it yourself.
 // If the app is not running, slow or broken, the hook exits at once (or
 // after a fraction of a second at most) and Claude Code carries on as if it
 // were not there.
@@ -109,16 +109,6 @@ function send(ev, { portNumber = port(), timeoutMs = TIMEOUT_MS } = {}) {
   });
 }
 
-/**
- * What the hook prints for Claude Code. Only a message for you, shown in the
- * terminal, when the app offers a pause. Never a decision.
- */
-function output(ev, reply) {
-  if (!ev || ev.event !== 'request' || !reply || typeof reply.message !== 'string') return '';
-  const message = reply.message.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 300).trim();
-  return message ? JSON.stringify({ systemMessage: `Second look: ${message}` }) : '';
-}
-
 function readStdin() {
   return new Promise((resolve) => {
     let text = '';
@@ -142,8 +132,7 @@ async function main() {
     }
     const ev = toEvent(input);
     if (!ev) return;
-    const out = output(ev, await send(ev));
-    if (out) process.stdout.write(out + '\n');
+    await send(ev); // nothing is printed: no decision, no message
   } catch {
     // never in the way: any failure ends silently with exit code 0
   }
@@ -153,4 +142,4 @@ if (require.main === module) {
   main().finally(() => process.exit(0));
 }
 
-module.exports = { toEvent, send, output, port, DEFAULT_PORT, TIMEOUT_MS };
+module.exports = { toEvent, send, port, DEFAULT_PORT, TIMEOUT_MS };

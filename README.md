@@ -23,7 +23,7 @@ npm start            # Electron downloads its binary on the first start
 
 ### Your Presage key
 
-Second look reads the key from `PRESAGE_API_KEY`, or from the first line of `~/.config/second-look/presage.key` (keep it private: `chmod 600`). It never writes, shows or logs the key; the key only authenticates the SDK's session with Presage. On macOS, the system asks once for camera access.
+Second look reads the key from `PRESAGE_API_KEY`, or from the first line of `~/.config/second-look/presage.key` (keep it private: `chmod 600`). It never writes, shows or logs the key; the SDK uses it to authenticate with Presage, which counts the measuring time against your plan. On macOS, the system asks once for camera access.
 
 ### Connect Claude Code
 
@@ -33,7 +33,14 @@ Add the hook to the project you work on (this writes `.claude/settings.local.jso
 node scripts/hook-settings.js --apply /path/to/your/project
 ```
 
-Then start Claude Code from that same folder: started from a parent folder, it doesn't load the hook, and Second look keeps saying "waiting for the hook". `node scripts/hook-settings.js --remove /path/to/your/project` takes the hook out again; `node scripts/hook-settings.js` alone prints the settings, if you prefer to add them by hand (see below).
+Then start Claude Code from that same folder, in manual mode:
+
+```sh
+cd /path/to/your/project
+claude --permission-mode default
+```
+
+Both matter. Started from a parent folder, Claude Code doesn't load the hook, and Second look keeps saying "waiting for the hook". In auto mode, where recent versions start, a model reviews the actions instead of you: there are few or no prompts to approve, so there is nothing to count. `node scripts/hook-settings.js --remove /path/to/your/project` takes the hook out again; `node scripts/hook-settings.js` alone prints the settings, if you prefer to add them by hand (see below).
 
 ### Try it without a camera or without Claude Code
 
@@ -73,7 +80,7 @@ A prompt followed by its tool running is an approval; the time of the "yes" is t
 
 What the hook sends to the app, over HTTP on `127.0.0.1` only: the event, the tool name, the time, the run time, and the first 8 hex characters of a SHA-256 of the Claude Code session id. Nothing else from the hook input leaves the script.
 
-What the hook prints back to Claude Code: nothing, or, when a pause is offered, a `systemMessage` with the sentence of the offer (in our trial, Claude Code 2.1.355 did not display it next to a permission prompt, so rely on the window and the notification). **Never a permission decision.** If the app is not running, the hook exits at once; if it does not answer within 400 ms, the hook gives up. Either way it exits with code 0 and Claude Code carries on.
+What the hook prints back to Claude Code: nothing. **No permission decision, no message.** The offer shows in the window and as a notification, never in the terminal. If the app is not running, the hook exits at once; if it does not answer within 400 ms, the hook gives up. Either way it exits with code 0 and Claude Code carries on.
 
 The settings that `scripts/hook-settings.js` writes (in a project's `.claude/settings.local.json`; they also work in your user settings), with the path to your copy of the hook:
 
@@ -91,12 +98,12 @@ The port defaults to 47390; set `SECOND_LOOK_PORT` to change it (for the app and
 
 ## Consent and data handling
 
-- **Camera only after consent.** The app shows what is measured, what stays on your machine and what goes to Presage before the camera starts; a visible indicator shows when it is on, and one button stops everything.
-- **No image or video is recorded or sent.** The SDK computes pulse and breathing on the device; Presage's server only authenticates the API key. SDK telemetry is turned off (`enableTelemetry: false`).
+- **Camera only after consent.** The app shows what is measured, what stays on your machine and what goes to Presage before the camera starts; a visible indicator shows when it is on, pauses included, and one button stops everything.
+- **No image or video is recorded or sent.** The SDK computes pulse and breathing on the device; Presage's servers check the API key and count the measuring time against your plan; they get no image and no measured value. SDK telemetry is turned off (`enableTelemetry: false`).
 - **Nothing from your Claude Code session leaves the hook** but the tool name and the time (see above). The app checks every field again and drops anything else.
 - **The local endpoint listens on 127.0.0.1 only** and refuses requests a web page could send (any `Origin` header, or a missing `X-Second-Look` header).
 - **Values stay in memory.** A session is saved on disk only if you ask (in the app's data folder, readable by you only), as numbers, tool names and outcomes, and can be deleted from the app.
-- **The offer is the only thing shown outside the window**: a silent system notification, and the `systemMessage` returned to Claude Code, with the sentence of the offer (it mentions how far your pulse or breathing is from your calm minute). Notifications can be turned off in your system settings.
+- **The offer is the only thing shown outside the window**: a silent system notification with the sentence of the offer (it mentions how far your pulse or breathing is from your calm minute). Nothing goes back to Claude Code. Notifications can be turned off in your system settings.
 - Second look is not a medical device and makes no medical claim. It never says you are tired, stressed or unwell; it shows how far your signals are from your own calm minute.
 
 ## Tests

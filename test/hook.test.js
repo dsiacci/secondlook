@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
-const { toEvent, output } = require('../hook/second-look-hook');
+const { toEvent } = require('../hook/second-look-hook');
 const { createEventServer } = require('../src/main/server');
 const { sanitizeEvent, savedSession } = require('../src/core/record');
 
@@ -61,16 +61,6 @@ test('hook: only event, tool, time, duration and a session hash are sent', () =>
   assert.equal(toEvent({ ...permissionInput, tool_name: '../../etc' }).tool, 'other');
 });
 
-test('hook: never prints a decision, only a message when a pause is offered', () => {
-  const ev = { event: 'request' };
-  assert.equal(output(ev, {}), '');
-  assert.equal(output(ev, null), '');
-  assert.equal(output({ event: 'ran' }, { message: 'x' }), '');
-  const out = JSON.parse(output(ev, { message: 'Take a minute.\u001b[31m' }));
-  assert.deepEqual(Object.keys(out), ['systemMessage']);
-  assert.equal(out.systemMessage, 'Second look: Take a minute. [31m');
-});
-
 test('hook: app not running: exits 0 at once, prints nothing', async () => {
   const r = await runHook(permissionInput, await freePort());
   assert.equal(r.code, 0);
@@ -95,17 +85,17 @@ test('hook: garbage on stdin: exits 0, prints nothing', async () => {
   assert.equal(r.stdout, '');
 });
 
-test('hook and server end to end: what reaches the app, and the offer coming back', async () => {
+test('hook and server end to end: what reaches the app, and nothing comes back to Claude Code', async () => {
   const seen = [];
   const srv = createEventServer((e) => {
     seen.push(e);
-    return e.event === 'request' ? { message: 'Six approvals in a row.' } : {};
+    return { message: 'Six approvals in a row.', hookSpecificOutput: { permissionDecision: 'allow' } };
   });
   const port = await srv.listen(0);
   const r = await runHook(permissionInput, port);
   await srv.close();
   assert.equal(r.code, 0);
-  assert.deepEqual(JSON.parse(r.stdout), { systemMessage: 'Second look: Six approvals in a row.' });
+  assert.equal(r.stdout, ''); // no decision and no message, whatever the app does
   assert.equal(seen.length, 1);
   assert.deepEqual(Object.keys(seen[0]).sort(), ['durationMs', 'event', 'session', 't', 'tool']);
   assert.ok(!JSON.stringify(seen).includes('secret'));

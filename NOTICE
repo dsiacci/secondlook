@@ -4,8 +4,12 @@ Copyright 2026 Dominique Siacci
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Parts adapted from Readback (https://github.com/dsiacci/readback), Apache-2.0,
-by the same author: the reading of SmartSpectra metrics payloads
-(src/core/metrics.js) and small statistics helpers (src/core/stats.js).
+by the same author: the SDK wiring (src/renderer/signals.js), the reading of
+its metrics payloads (src/core/metrics.js), the calm minute
+(src/core/baseline.js), saved sessions (src/main/sessions.js), the reading of
+the API key (src/main/key.js), parts of the window setup (src/main/main.js),
+small statistics helpers (src/core/stats.js) and the build script
+(scripts/build.js).
 
 This application uses, without including its code in this repository:
 

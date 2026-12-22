@@ -7,20 +7,15 @@
 //
 //   node scripts/fake-agent.js            a slow start, then a fast run of approvals
 //   node scripts/fake-agent.js --fast 8   eight quick approvals
-//
-// The messages the app sends back (a pause offered) are printed as Claude
-// Code would show them.
 
-const { send, output } = require('../hook/second-look-hook');
+const { send } = require('../hook/second-look-hook');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const TOOLS = ['Bash', 'Edit', 'Bash', 'Write', 'Bash', 'Edit', 'Bash', 'Bash', 'Edit', 'Bash'];
 
 async function approve(tool, decisionMs, runMs, session) {
   const reply = await send({ event: 'request', tool, t: Date.now(), session });
-  const out = output({ event: 'request' }, reply);
   process.stdout.write(`${new Date().toLocaleTimeString()}  ${tool.padEnd(6)} prompt${reply === null ? '  (app not answering)' : ''}\n`);
-  if (out) process.stdout.write(`    ${JSON.parse(out).systemMessage}\n`);
   await sleep(decisionMs);
   await sleep(runMs);
   await send({ event: 'ran', tool, t: Date.now(), session, durationMs: runMs });

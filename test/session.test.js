@@ -35,22 +35,21 @@ function approve(s, t0, n, decisionMs, everyMs) {
 test('session: quick approvals near the calm minute: no offer', () => {
   const s = sessionWithSignals();
   const replies = approve(s, 2 * MIN, 8, 1500, 10000);
-  assert.ok(replies.every((r) => !r.message));
+  assert.ok(replies.every((r) => !r.offer));
 });
 
 test('session: slow approvals away from the calm minute: no offer', () => {
   const s = sessionWithSignals();
   const replies = approve(s, 6 * MIN, 8, 9000, 20000);
-  assert.ok(replies.every((r) => !r.message));
+  assert.ok(replies.every((r) => !r.offer));
 });
 
 test('session: quick approvals away from the calm minute: one offer, at the next prompt, then quiet', () => {
   const s = sessionWithSignals();
   const replies = approve(s, 6 * MIN, 10, 1500, 10000);
-  const offered = replies.map((r, i) => (r.message ? i : -1)).filter((i) => i >= 0);
+  const offered = replies.map((r, i) => (r.offer ? i : -1)).filter((i) => i >= 0);
   assert.deepEqual(offered, [5]); // the 6th prompt, after five quick approvals
-  assert.match(replies[5].message, /^5 approvals in a row, about 2 s each, while your pulse is 1\d bpm above your calm minute\./);
-  assert.match(replies[5].message, /Take a minute, or reopen the last change, before your next yes\.$/);
+  assert.match(replies[5].offer.text, /^5 approvals in a row, about 2 s each, while your pulse is 1\d bpm above your calm minute\./);
 });
 
 test('session: a pause taken ends the run; the timeline has approvals, the pause and its outcome', () => {
@@ -78,5 +77,5 @@ test('session: without a usable calm minute, no offer at all', () => {
   s.startCalm(0);
   s.endCalm(MIN);
   const replies = approve(s, 2 * MIN, 10, 1000, 5000);
-  assert.ok(replies.every((r) => !r.message));
+  assert.ok(replies.every((r) => !r.offer));
 });

@@ -2,7 +2,8 @@
 
 // The Presage API key: read from the environment or from a file in your
 // home, never written by the app, never logged, never in the repository.
-// The key only authenticates the SDK's session with Presage.
+// The SDK uses it to authenticate with Presage and to count the measuring
+// time against the account's plan.
 // (Adapted from Readback; a key already set up for Readback is found too.)
 
 const fs = require('fs');
