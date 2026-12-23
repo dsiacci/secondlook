@@ -6,7 +6,7 @@ When you work with a coding agent, you approve its requests one after another: r
 
 It is a small desk companion. With your consent, it follows your pulse and breathing through the camera with the [Presage SmartSpectra SDK](https://smartspectra.presagetech.com/docs), starting with a calm minute that becomes your reference for the session. A Claude Code hook tells it, on your machine, each time a permission prompt appears and each time a tool runs. When approvals come quickly, one after another, **and** your signals are away from your calm minute, Second look offers a short pause, or suggests reopening the last change before the next yes. You decide. It never blocks, never answers a prompt for you, and if it isn't running, Claude Code works exactly as before.
 
-After the session, a timeline shows each approval: when it came, how long it took, where your signals were at that moment, and the pauses offered, taken or skipped. No code, no command and no diff is ever recorded: only the tool's name and the time.
+After the session, a timeline shows each approval: when it came, how long it took, where your signals were at that moment, and the pauses offered, taken or skipped. No code, no command and no diff is ever recorded.
 
 > Built for the DEV "Presage SmartSpectra SDK Challenge: Round Two".
 
@@ -100,7 +100,7 @@ The port defaults to 47390; set `SECOND_LOOK_PORT` to change it (for the app and
 
 - **Camera only after consent.** The app shows what is measured, what stays on your machine and what goes to Presage before the camera starts; a visible indicator shows when it is on, pauses included, and one button stops everything.
 - **No image or video is recorded or sent.** The SDK computes pulse and breathing on the device; Presage's servers check the API key and count the measuring time against your plan; they get no image and no measured value. SDK telemetry is turned off (`enableTelemetry: false`).
-- **Nothing from your Claude Code session leaves the hook** but the tool name and the time (see above). The app checks every field again and drops anything else.
+- **No command, file, diff or prompt leaves the hook**: only the type of event, the tool name, the time, the run time and a short hash of the session id (see above). The app checks every field again and drops anything else.
 - **The local endpoint listens on 127.0.0.1 only** and refuses requests a web page could send (any `Origin` header, or a missing `X-Second-Look` header).
 - **Values stay in memory.** A session is saved on disk only if you ask (in the app's data folder, readable by you only), as numbers, tool names and outcomes, and can be deleted from the app.
 - **The offer is the only thing shown outside the window**: a silent system notification with the sentence of the offer (it mentions how far your pulse or breathing is from your calm minute). Nothing goes back to Claude Code. Notifications can be turned off in your system settings.
